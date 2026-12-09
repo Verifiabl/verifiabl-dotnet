@@ -55,7 +55,9 @@ jobs:
       - run: dotnet restore --locked-mode
         env:
           NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
-      - run: dotnet build --configuration Release --no-restore -p:Version="$VERSION"
+      # No -p:Version: validate-checkout has checked the target's project versions,
+      # and an override would also stamp the packages outside the target.
+      - run: dotnet build --configuration Release --no-restore
         env:
           NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
       # Tests gate every publish, mirroring the CI pipeline.

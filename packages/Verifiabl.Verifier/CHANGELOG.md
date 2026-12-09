@@ -6,6 +6,12 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0-rc.5] - 2026-12-09
+
+The same packages as 0.1.0-rc.4, which was not published to NuGet because its
+release build failed a test. Upgrading from 0.1.0-rc.3 gives the changes listed
+under 0.1.0-rc.4.
+
 ## [0.1.0-rc.4] - 2026-12-09
 
 ### Changed

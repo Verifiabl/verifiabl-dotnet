@@ -5,7 +5,7 @@
     <TargetFrameworks>net472;net8.0;net10.0</TargetFrameworks>
     <PackageId>Verifiabl.Verifier.Extraction</PackageId>
     <RootNamespace>Verifiabl.Verifier.Extraction</RootNamespace>
-    <Version>0.1.0-rc.4</Version>
+    <Version>0.1.0-rc.5</Version>
     <Description>Optional add-on to Verifiabl.Verifier: find the Verifiabl payload in a payslip PDF, an image file or pixels you decoded, inside a WebAssembly sandbox that cannot reach files, the network or the host process, and verify it.</Description>
     <Authors>Verifiabl</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
