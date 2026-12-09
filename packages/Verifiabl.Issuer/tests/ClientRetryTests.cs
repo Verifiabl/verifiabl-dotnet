@@ -354,7 +354,7 @@ public class ClientRetryTests
         Assert.All(handler.Requests, sent =>
         {
             Assert.NotNull(sent.UserAgent);
-            Assert.Matches(@"^verifiabl-issuer-dotnet/\d+\.\d+\.\d+ \(", sent.UserAgent);
+            Assert.Matches(@"^verifiabl-issuer-dotnet/\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? \(", sent.UserAgent);
             Assert.EndsWith($" ({RuntimeInformation.FrameworkDescription})", sent.UserAgent);
         });
         Assert.Equal(2, handler.Requests.Count); // OAuth and registration.
