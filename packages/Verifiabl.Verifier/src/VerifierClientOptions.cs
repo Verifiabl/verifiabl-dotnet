@@ -20,14 +20,15 @@ public sealed class VerifierClientOptions
 
     /// <summary>
     /// Deadline for each verification, including token fetches
-    /// and retries. Defaults to 30 seconds.
+    /// and retries. Defaults to 30 seconds. A token request stops after 10 seconds.
     /// </summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// Maximum automatic retries after the first attempt. Defaults to 2; set 0 to
     /// disable. Rate limits, timeouts, 5xx responses and network faults are
-    /// retried with exponential backoff, honouring <c>Retry-After</c>. A retry
+    /// retried with exponential backoff, honouring <c>Retry-After</c>, on the
+    /// token endpoint as well as the API; both count against this limit. A retry
     /// whose wait would outlast <see cref="Timeout"/> is skipped, and the last
     /// failure is thrown with its <see cref="VerifierException.RetryAfter"/>.
     /// </summary>

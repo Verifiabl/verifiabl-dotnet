@@ -31,6 +31,26 @@ this repository. `script/packed-package-check.mjs` also restores them from local
 packages and runs their offline paths as a package-consumer check. The document example reads back a
 PDF carrying the issuer example's payload in its metadata. See each README for instructions.
 
+## Shared transport
+
+`Verifiabl.Issuer` and `Verifiabl.Verifier` compile the source in
+[`shared/Transport/`](shared/Transport/) into their own assemblies as
+`internal` types. Neither package depends on the other or on a shared package,
+so they release independently with no transport assembly to resolve. Each
+package runs the transport revision it was released with, so a transport fix
+needs a release of every package.
+
+The shared `ApiTransport` fetches, caches and refreshes OAuth tokens, retries a
+401 once with a fresh token, retries network faults and transient statuses on
+the token endpoint and the API within one retry limit and deadline, and reads
+each response body. Each package gives it an
+`ITransportErrors` that builds the package's public exceptions, and maps
+non-2xx responses itself. Behaviour that only one package has, such as the
+issuer's retry rules for each endpoint and its request hooks, is passed in as
+an argument or an `ITransportObserver`.
+
+The test projects share [`shared/Testing/`](shared/Testing/) the same way.
+
 ## Verifier consumer contract
 
 The solution includes `packages/Verifiabl.Verifier/consumer-tests`, an assembly

@@ -1,3 +1,4 @@
+using Verifiabl.Transport;
 using Verifiabl.Verifier.Internal;
 
 namespace Verifiabl.Verifier;
@@ -50,7 +51,7 @@ public sealed class VerifierServiceException : VerifierException
     }
 
     /// <summary>True for 408, 429 and 5xx responses.</summary>
-    public override bool IsRetryable => ApiTransport.IsRetryableStatus(Status);
+    public override bool IsRetryable => ApiTransport.IsRetryableStatus(Status, idempotent: true);
 
     internal static VerifierServiceException FromResponse(
         int status,

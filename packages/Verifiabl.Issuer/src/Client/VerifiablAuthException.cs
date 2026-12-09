@@ -3,7 +3,7 @@ namespace Verifiabl.Client;
 /// <summary>
 /// Thrown when an OAuth access token cannot be obtained. <see cref="Status"/> is
 /// the HTTP status returned by the token endpoint, or null when the request
-/// itself failed or the response was unparseable.
+/// itself failed.
 /// </summary>
 public sealed class VerifiablAuthException : VerifiablException
 {

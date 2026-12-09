@@ -1,4 +1,4 @@
-using Verifiabl.Verifier.Internal;
+using Verifiabl.Transport;
 
 namespace Verifiabl.Verifier;
 
@@ -32,9 +32,8 @@ public sealed class VerifierAuthException : VerifierException
     public string? Code { get; init; }
 
     /// <summary>
-    /// True when the token endpoint was unreachable, sent an unreadable response
-    /// or returned 408, 429 or 5xx. Other statuses mean the credentials,
-    /// permissions or token URL need fixing.
+    /// True when the token endpoint was unreachable or returned 408, 429 or 5xx.
+    /// Other statuses mean the credentials, permissions or token URL need fixing.
     /// </summary>
-    public override bool IsRetryable => Status is not int status || ApiTransport.IsRetryableStatus(status);
+    public override bool IsRetryable => Status is not int status || ApiTransport.IsRetryableStatus(status, idempotent: true);
 }

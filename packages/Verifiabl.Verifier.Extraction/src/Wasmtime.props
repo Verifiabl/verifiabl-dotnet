@@ -2,23 +2,23 @@
 
   <!-- Wasmtime's native libraries, pinned to a long-term-support release. See DEVELOPMENT.md#wasmtime. -->
   <PropertyGroup>
-    <WasmtimeVersion>48.0.8</WasmtimeVersion>
+    <WasmtimeVersion>48.0.11</WasmtimeVersion>
   </PropertyGroup>
 
   <!-- Each platform's C API archive in that release, with its SHA-256. -->
   <ItemGroup>
     <WasmtimeArchive Include="x86_64-windows" RuntimeIdentifier="win-x64" Format="zip" Library="wasmtime.dll"
-                     Sha256="31c2d97399b2555c06233a5fe0d2ba7373d020dae584107b1e3f459dd1756c42" />
+                     Sha256="ac85fed2dc7cfed8daab447afc436968e1ac18028a03ae39fd4d33ebd4c4c06d" />
     <WasmtimeArchive Include="aarch64-windows" RuntimeIdentifier="win-arm64" Format="zip" Library="wasmtime.dll"
-                     Sha256="2dd5ec2f86b9d50da93e4f29985472c0520ee3545e5ab9e8771430f39011c269" />
+                     Sha256="69a49641f11a9df159439e337b55ad152160ba7d75212a7bdb99cb16268d4091" />
     <WasmtimeArchive Include="x86_64-linux" RuntimeIdentifier="linux-x64" Format="tar.xz" Library="libwasmtime.so"
-                     Sha256="6cd2e5a976d68932afb546c2d14d89ba9e5578127a9716a13500dde40fc1e0e6" />
+                     Sha256="e19c436df3926a5e7010fd2540e21e6d6d6e4542278bb4e8a332c8020844b8b6" />
     <WasmtimeArchive Include="aarch64-linux" RuntimeIdentifier="linux-arm64" Format="tar.xz" Library="libwasmtime.so"
-                     Sha256="3bb7d77fcbf0da214b7d56fc1f244e77b6dbb51b740c63ff7cbd8ece398308dc" />
+                     Sha256="38131da38244a637381e984a5423272f0049a89c0153cfd5e13ceee057d017b4" />
     <WasmtimeArchive Include="x86_64-macos" RuntimeIdentifier="osx-x64" Format="tar.xz" Library="libwasmtime.dylib"
-                     Sha256="07dc84f84debc1cca9f79c5b75200799296bb53d83f2e9d0e8dc83fe05245a63" />
+                     Sha256="a8b4282ed019176508a08354e185035ad7c5730919f254c9aa5fecc2f0577cb4" />
     <WasmtimeArchive Include="aarch64-macos" RuntimeIdentifier="osx-arm64" Format="tar.xz" Library="libwasmtime.dylib"
-                     Sha256="2c7c4e75ca41f505867ef7c836c942c6b1190f708939753d10d1927585eaed59" />
+                     Sha256="b9136e7a23ba1755546630808ebee3a23492f27acfdf9eb0630a582738bcede4" />
   </ItemGroup>
 
 </Project>

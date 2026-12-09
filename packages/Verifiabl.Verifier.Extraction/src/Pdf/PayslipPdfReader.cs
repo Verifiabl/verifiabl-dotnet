@@ -17,7 +17,7 @@ namespace Verifiabl.Verifier.Extraction.Pdf;
 /// </remarks>
 public static class PayslipPdfReader
 {
-    /// <summary>The largest PDF read: 20 MiB, the same limit as the Verifiabl portal.</summary>
+    /// <summary>The largest PDF read: 20 MiB.</summary>
     public const int MaxPdfBytes = SandboxModule.MaxFileBytes;
 
     /// <summary>The most pages rendered. A longer PDF without a metadata payload is refused rather than read in part.</summary>
@@ -33,7 +33,11 @@ public static class PayslipPdfReader
     /// different QR codes.
     /// </exception>
     /// <exception cref="InvalidOperationException">Wasmtime's native library could not be loaded.</exception>
-    public static PdfPayloads Read(byte[] pdf, CancellationToken cancellationToken = default)
+    public static PdfPayloads Read(byte[] pdf, CancellationToken cancellationToken = default) =>
+        Read(pdf, pdfCopied: null, cancellationToken);
+
+    /// <summary>Read the payload, calling <paramref name="pdfCopied"/> once <paramref name="pdf"/> will not be read again.</summary>
+    private static PdfPayloads Read(byte[] pdf, Action? pdfCopied, CancellationToken cancellationToken)
     {
         if (pdf is null)
         {
@@ -46,7 +50,7 @@ public static class PayslipPdfReader
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        SandboxedPdfPayloads found = ExtractionModule.ReadPdf(pdf, cancellationToken);
+        SandboxedPdfPayloads found = ExtractionModule.ReadPdf(pdf, cancellationToken, pdfCopied);
         string? metadata = MetadataPayload(found.MetadataPayloads);
         return metadata is not null
             ? new PdfPayloads(metadata, qrCode: null)
@@ -86,13 +90,10 @@ public static class PayslipPdfReader
             throw TooLarge();
         }
 
-        // Parsing may outlive this call after a timeout, so it must not read an
-        // array the caller could clear or reuse once the call returns.
-        byte[] owned = (byte[])pdf.Clone();
         await SandboxModule.LoadAsync(cancellationToken).ConfigureAwait(false);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(options.Timeout);
-        return await ExtractAsync(owned, options, deadline.Token, cancellationToken).ConfigureAwait(false);
+        return await ExtractAsync(pdf, options, deadline.Token, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -133,6 +134,9 @@ public static class PayslipPdfReader
         return await ExtractAsync(bytes, options, deadline.Token, cancellationToken).ConfigureAwait(false);
     }
 
+    // The array may be the caller's. It is copied into the sandbox once a slot
+    // is free, so a waiting call holds no second copy, and the call does not
+    // return while a read abandoned after a timeout still reads it.
     private static async Task<PdfPayloads> ExtractAsync(
         byte[] pdf,
         PdfReadOptions options,
@@ -141,7 +145,9 @@ public static class PayslipPdfReader
     {
         try
         {
-            return await ExtractionWork.Shared.RunAsync(token => Read(pdf, token), deadline).ConfigureAwait(false);
+            return await ExtractionWork.Shared
+                .RunOverCallerBufferAsync((token, pdfCopied) => Read(pdf, pdfCopied, token), deadline)
+                .ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (IsDeadline(deadline, cancellationToken))
         {

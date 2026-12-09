@@ -8,10 +8,13 @@ internal static class TestPdf
 {
     internal const string Payload = "2|n5waC35dPCoRtMXW5_gJqw|JVSWY3DPO5XXE3DE";
 
+    // XMP packet headers carry a BOM; the escape keeps it visible in source.
+    private const string XmpBom = "\uFEFF";
+
     /// <summary>The XMP packet the demo writes with pdf-lib.</summary>
     internal static string ElementXmp(string payload = Payload, string prefix = "verifiabl", string ns = "https://verifiabl.io/ns/") =>
         $"""
-        <?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+        <?xpacket begin="{XmpBom}" id="W5M0MpCehiHzreSzNTczkc9d"?>
         <x:xmpmeta xmlns:x="adobe:ns:meta/">
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
             <rdf:Description rdf:about="" xmlns:{prefix}="{ns}">

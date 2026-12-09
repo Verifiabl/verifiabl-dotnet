@@ -6,14 +6,43 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
 ### Changed
 
-- `VerifiablApiException.RequestId` and `VerifiablResponseEvent.RequestId` read
-  only the `X-Request-Id` header, which the API sends on every response. After
-  retries it is the last attempt's. Quote it to Verifiabl support.
-- A retry whose `Retry-After` or backoff would outlast `Timeout` is no longer
-  attempted. The call fails with the last response, such as a 429
-  `VerifiablApiException`, instead of a `VerifiablTimeoutException` at the deadline.
+- Branded barcodes use updated brand colours, with smaller corner radii.
+  `VerifiablBarcode.CreateSvg` and `CreatePng` output is different from
+  1.1.0. QR modules, sizes, quiet zone and error correction do not change.
+- The client retries the OAuth token request on 408, 429, 5xx and network
+  faults. These retries count against `MaxRetries` and `Timeout`.
+- The client skips a retry if its wait would end after `Timeout`. The call
+  throws the last error, for example a 429 `VerifiablApiException`. Before, it
+  waited and threw `VerifiablTimeoutException`.
+- A fault while the client reads the token response throws
+  `VerifiablAuthException`. Before, it threw `VerifiablTransportException`.
+- If a token response is not a usable token, `VerifiablAuthException.Status`
+  is the response status, for example 200. Before, it was null.
+- `RequestId` comes only from the `X-Request-Id` header. Give it to
+  Verifiabl support.
+- The `tokenUrl` of `VerifiablAuth.ClientCredentials` accepts
+  `auth.staging.verifiabl.io`, and `*.localhost` names for development.
+
+### Fixed
+
+- If the token endpoint does not respond, concurrent calls share one token
+  request, which stops after 10 seconds.
+- The client reads a response with a charset that .NET does not support as
+  UTF-8. Before, the call failed.
+- `IssuerBaseUrl` and the `tokenUrl` of `VerifiablAuth.ClientCredentials`
+  reject a URL that contains credentials (`https://user:pass@…`), with
+  `ArgumentException`. Before, the credentials could appear in requests and
+  errors.
+- The client rejects a token response whose `access_token` is not visible
+  ASCII, with `VerifiablAuthException`. Before, the client put it in a
+  header, and the header error could contain the token.
+- A 2xx response that is not valid JSON throws `VerifiablTransportException`
+  with no `InnerException`. Before, the inner exception could contain part of
+  the response body.
 
 ## [1.1.0] - 2026-11-03
 

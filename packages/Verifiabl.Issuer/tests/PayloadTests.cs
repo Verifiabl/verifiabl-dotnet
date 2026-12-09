@@ -63,7 +63,7 @@ public class PayloadTests
     }
 
     // The ciphertext must never sit in a part of the URL that a client sends to
-    // a server, or it lands in request logs we do not control (VER-369).
+    // a server, or it lands in request logs we do not control.
     [Fact]
     public void KeepsTheCiphertextOutOfEverythingTheServerReceives()
     {

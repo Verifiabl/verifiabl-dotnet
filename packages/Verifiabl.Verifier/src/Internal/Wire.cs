@@ -9,19 +9,6 @@ namespace Verifiabl.Verifier.Internal;
 /// </summary>
 internal static class Wire
 {
-    internal sealed class TokenResponse
-    {
-        internal TokenResponse(string accessToken, double expiresInSeconds)
-        {
-            AccessToken = accessToken;
-            ExpiresInSeconds = expiresInSeconds;
-        }
-
-        internal string AccessToken { get; }
-
-        internal double ExpiresInSeconds { get; }
-    }
-
     /// <summary>Parse a 200 verification response. Throws <see cref="FormatException"/> on an unexpected shape.</summary>
     internal static VerificationResult ResultFromWire(JsonElement root, string? requestId, Guid idempotencyKey)
     {
@@ -92,28 +79,6 @@ internal static class Wire
             ReadString(root, "reason"),
             ReadString(root, "detail"),
             fieldErrors.AsReadOnly());
-    }
-
-    internal static TokenResponse? TokenFromWire(JsonElement root)
-    {
-        string? accessToken = ReadString(root, "access_token");
-        string? tokenType = ReadString(root, "token_type");
-        if (string.IsNullOrEmpty(accessToken)
-            // RFC 6749 §7.1: token_type is case-insensitive.
-            || !string.Equals(tokenType, "Bearer", StringComparison.OrdinalIgnoreCase)
-            || !root.TryGetProperty("expires_in", out JsonElement expiresElement)
-            || expiresElement.ValueKind != JsonValueKind.Number)
-        {
-            return null;
-        }
-
-        double expiresIn = expiresElement.GetDouble();
-        if (double.IsNaN(expiresIn) || double.IsInfinity(expiresIn) || expiresIn <= 0)
-        {
-            return null;
-        }
-
-        return new TokenResponse(accessToken!, expiresIn);
     }
 
     private static JsonElement ReadObject(JsonElement obj, string name)
