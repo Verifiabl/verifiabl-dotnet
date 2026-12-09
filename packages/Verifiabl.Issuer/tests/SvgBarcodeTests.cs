@@ -63,11 +63,11 @@ public class SvgBarcodeTests
         Assert.Contains("viewBox=\"0 0 96 150\"", result.Svg);
         Assert.Contains("aria-label=\"Secured by Verifiabl verification barcode\"", result.Svg);
         // No border: a full-width white ground under the header and the QR box,
-        // then the navy header on top of it.
+        // then the dark header on top of it.
         Assert.Matches(
-            "^<svg [^>]*><rect x=\"0\" y=\"39\" width=\"96\" height=\"111\" fill=\"#FFFFFF\"/><path d=\"M0 8C0 3\\.58172",
+            "^<svg [^>]*><rect x=\"0\" y=\"39\" width=\"96\" height=\"111\" fill=\"#FFFFFF\"/><path d=\"M0 6C0 2\\.68629",
             result.Svg);
-        Assert.Contains("fill=\"#010A4F\"", result.Svg);
+        Assert.Contains("fill=\"#053774\"", result.Svg);
         Assert.DoesNotContain("stroke=", result.Svg);
         Assert.DoesNotContain("<rect x=\"1\" y=\"1\"", result.Svg);
         // Three rounded finder patterns.
@@ -221,13 +221,13 @@ public class SvgBarcodeTests
         // the opaque 85-unit panel with the 70x80 design scaled to the QR box's height.
         Assert.Matches(
             "^<svg [^>]*><rect x=\"0\" y=\"0\" width=\"103\" height=\"96\" fill=\"#FFFFFF\"/>"
-            + "<g transform=\"translate\\(103 0\\)\"><path d=\"M0 0H75\\.4C[^\"]*85 9\\.6V86\\.4C[^\"]*\" fill=\"#EDEFFF\"/>"
-            + "<g transform=\"translate\\(0\\.5 0\\) scale\\(1\\.2\\)\" fill=\"#010A4F\">",
+            + "<g transform=\"translate\\(103 0\\)\"><path d=\"M0 0H79C[^\"]*85 6V90C[^\"]*\" fill=\"#D2E6FF\"/>"
+            + "<g transform=\"translate\\(0\\.5 0\\) scale\\(1\\.2\\)\" fill=\"#061C37\">",
             result.Svg);
         Assert.Contains("<g transform=\"translate(0 0)\"><g shape-rendering=\"crispEdges\">", result.Svg);
         Assert.DoesNotContain("opacity", result.Svg);
         Assert.DoesNotContain("clipPath", result.Svg);
-        Assert.DoesNotContain("M0 8C0 3.58172", result.Svg);
+        Assert.DoesNotContain("M0 6C0 2.68629", result.Svg);
         Assert.Equal(3, Regex.Matches(result.Svg, "fill-rule=\"evenodd\"").Count);
     }
 

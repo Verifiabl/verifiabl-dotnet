@@ -18,7 +18,7 @@ public sealed class VerifiablClientOptions
     /// </summary>
     public Uri? IssuerBaseUrl { get; set; }
 
-    /// <summary>Timeout applied to each API call. Defaults to 30 seconds.</summary>
+    /// <summary>Timeout applied to each API call. Defaults to 30 seconds. A token request stops after 10 seconds.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>
@@ -33,9 +33,11 @@ public sealed class VerifiablClientOptions
     /// deduplicate on the server, so they retry on throttling, timeouts, 5xx,
     /// and network faults. <see cref="IVerifiablClient.RegisterAndBuildBarcodeAsync"/>
     /// uses a server-minted reference that cannot deduplicate a resend, so it
-    /// retries only 429, which the API enforces before any processing. All
-    /// retries share the call <see cref="Timeout"/> as an overall deadline; a
-    /// retry whose wait would outlast it is skipped, and the last failure is thrown.
+    /// retries only 429, which the API enforces before any processing. Every
+    /// call retries 408, 429, 5xx and network faults on the OAuth token request
+    /// within the same limit. All retries share the call <see cref="Timeout"/>
+    /// as an overall deadline; a retry whose wait would outlast it is skipped,
+    /// and the last failure is thrown.
     /// </remarks>
     public int MaxRetries { get; set; } = 2;
 

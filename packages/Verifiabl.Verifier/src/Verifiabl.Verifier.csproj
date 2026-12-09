@@ -4,7 +4,7 @@
     <!-- Same targets as Verifiabl.Issuer: .NET Framework 4.7.2+ and the current LTS runtimes. -->
     <TargetFrameworks>net472;net8.0;net10.0</TargetFrameworks>
     <PackageId>Verifiabl.Verifier</PackageId>
-    <Version>0.1.0-rc.3</Version>
+    <Version>0.1.0-rc.4</Version>
     <Description>Official Verifiabl .NET SDK for verifiers: verify an already-extracted Verifiabl payload through the Verifiabl verification API.</Description>
     <Authors>Verifiabl</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -26,6 +26,11 @@
     <None Include="..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\..\icon.png" Pack="true" PackagePath="\" />
     <InternalsVisibleTo Include="Verifiabl.Verifier.Tests" Key="$(VerifiablPublicKey)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shared with the other client packages as source, so no package depends on another. -->
+    <Compile Include="..\..\..\shared\Transport\*.cs" LinkBase="Shared\Transport" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">

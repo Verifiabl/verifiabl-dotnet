@@ -6,6 +6,49 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0-rc.4] - 2026-12-09
+
+### Changed
+
+- The client retries the OAuth token request on 408, 429, 5xx and network
+  faults. These retries count against `MaxRetries` and `Timeout`. After the
+  retries, `VerifierAuthException.IsRetryable` is true for a transient token
+  failure.
+- A fault while the client reads the token response throws
+  `VerifierAuthException`. Before, it threw `VerifierTransportException`.
+- If a token response is not a usable token, the client throws a
+  non-retryable `VerifierAuthException`. Its `Status` is the response status,
+  for example 200.
+- The `tokenUrl` of `VerifierAuth.ClientCredentials` accepts
+  `auth.staging.verifiabl.io`, and `*.localhost` names for development.
+- In `Verifiabl.Verifier.Extraction`, the `byte[]` overloads of `ReadAsync`,
+  `VerifyPdfAsync` and `VerifyImageAsync` do not copy the array while they
+  wait for a decode slot. Do not change the array until the call returns.
+
+### Fixed
+
+- If the token endpoint does not respond, concurrent calls share one token
+  request, which stops after 10 seconds.
+- The client reads a response with a charset that .NET does not support as
+  UTF-8. Before, the call failed.
+- `VerifierBaseUrl` and the `tokenUrl` of `VerifierAuth.ClientCredentials`
+  reject a URL that contains credentials (`https://user:pass@…`), with
+  `ArgumentException`. Before, the credentials could appear in requests and
+  errors.
+- The client rejects a token response whose `access_token` is not visible
+  ASCII, with `VerifierAuthException`. Before, the client put it in a header,
+  and the header error could contain the token.
+- A 2xx response that is not valid JSON throws `VerifierTransportException`
+  with no `InnerException`. Before, the inner exception could contain part of
+  the response body.
+
+### Security
+
+- `Verifiabl.Verifier.Extraction` ships Wasmtime 48.0.11, with the fixes in
+  [48.0.9](https://github.com/bytecodealliance/wasmtime/releases/tag/v48.0.9),
+  [48.0.10](https://github.com/bytecodealliance/wasmtime/releases/tag/v48.0.10)
+  and [48.0.11](https://github.com/bytecodealliance/wasmtime/releases/tag/v48.0.11).
+
 ## [0.1.0-rc.3] - 2026-11-13
 
 Third release candidate of the verifier SDK. It is the first release of

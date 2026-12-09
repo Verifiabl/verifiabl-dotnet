@@ -8,6 +8,62 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 
+// The wire payloads that the SelfManagedIssuer example registers.
+const EXAMPLE_AUSTRALIAN_PAYSLIP = {
+  period_start: "2026-03-21",
+  period_end: "2026-04-03",
+  payment_date: "2026-04-04",
+  currency: "AUD",
+  pay_frequency: "fortnightly",
+  employment_basis: "full_time",
+  gross: "4153.85",
+  taxable_gross: "3953.85",
+  paygw: "911.00",
+  net: "3077.35",
+  earnings: [
+    { type: "ordinary", amount: "3738.43" },
+    { type: "paid_leave", leave_type: "other_paid_leave", amount: "415.42", units: "7.6", rate: "54.66" },
+  ],
+  salary_sacrifice: [{ type: "super", amount: "200.00" }],
+  deductions: [{ type: "other_post_tax", amount: "45.50" }],
+  superannuation: [
+    { contribution_type: "superannuation_guarantee", amount: "498.46", rate: "12" },
+    { contribution_type: "salary_sacrifice", amount: "200.00" },
+  ],
+  reimbursements: "80.00",
+  ytd_gross: "83077.00",
+  ytd_paygw: "18220.00",
+};
+
+const EXAMPLE_NEW_ZEALAND_PAYSLIP = {
+  period_start: "2026-04-06",
+  period_end: "2026-04-19",
+  payment_date: "2026-04-22",
+  currency: "NZD",
+  pay_cycle: "Fortnightly",
+  tax_code: "M SL",
+  employment_type: "Permanent",
+  hours_paid: "80",
+  gross: "3000.00",
+  paye: "660.00",
+  net: "2135.00",
+  earnings: [
+    { type: "ordinary", amount: "2850.00", units: "76", rate: "37.50" },
+    { type: "overtime", amount: "150.00", units: "4", rate: "37.50" },
+  ],
+  student_loan: "100.00",
+  kiwisaver_employee_deduction: "105.00",
+  kiwisaver_employee_rate: "3.5",
+  kiwisaver_employer_contribution: "105.00",
+  esct: "18.37",
+  leave_balances: {
+    annual: { amount: "4", unit: "weeks" },
+    sick: { amount: "10", unit: "days" },
+  },
+  ytd_gross: "3000.00",
+  ytd_paye: "660.00",
+};
+
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export function packageVersion(project) {
@@ -294,28 +350,19 @@ export function check(packageDirectory = "artifacts") {
     assert.ok(runDirectory, "Offline example must produce a run directory");
     const manifest = (group, id) => JSON.parse(readFileSync(
       join(output, runDirectory, group, id, "manifest.json"), "utf8"));
-    for (const [id, schema, currency, gross, taxField, tax] of [
-      ["PAY-1001", "au.payslip.v2", "AUD", "9000.00", "paygw", "2250.00"],
-      ["PAY-1002", "nz.payslip.v2", "NZD", "9000.00", "paye", "2283.96"],
+    for (const [id, schema, expected] of [
+      ["PAY-1001", "au.payslip.v2", EXAMPLE_AUSTRALIAN_PAYSLIP],
+      ["PAY-1002", "nz.payslip.v2", EXAMPLE_NEW_ZEALAND_PAYSLIP],
     ]) {
       const batch = manifest("batch", id);
       assert.equal(batch.verifiablReference, batch.registrationRequest.verifiablReference);
       assert.equal(readFileSync(
         join(output, runDirectory, "batch", id, "xmp-payload.txt"), "utf8",
       ).startsWith(`2|${batch.verifiablReference}|`), true);
-      assert.ok(!JSON.stringify(batch).includes("Ana Leota"));
+      assert.ok(!JSON.stringify(batch).includes("Rowan Han"));
       assert.equal(batch.registrationRequest.schema, schema);
       const fields = batch.registrationRequest.payslipNonPii;
-      assert.deepEqual(fields, {
-        period_end: "2026-08-31",
-        payment_date: "2026-09-04",
-        currency,
-        gross,
-        [taxField]: tax,
-        net: id === "PAY-1001" ? "6750.00" : "6716.04",
-        ...(id === "PAY-1001" ? { pay_frequency: "monthly" } : {}),
-        earnings: [{ type: "ordinary", amount: gross }],
-      });
+      assert.deepEqual(fields, expected);
     }
     const single = manifest("single", "PAY-1001").registrationRequest;
     assert.equal(single.schema, "au.payslip.v2");

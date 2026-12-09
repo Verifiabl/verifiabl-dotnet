@@ -23,12 +23,12 @@ public sealed class VerifierClient : IVerifierClient
 
     private const string VerifyPath = "/v1/verifications/payload";
 
-    private readonly ApiTransport _transport;
+    private readonly VerifierApi _transport;
 
     /// <summary>Create a client. See <see cref="VerifierClientOptions"/>.</summary>
     public VerifierClient(VerifierClientOptions options)
     {
-        _transport = new ApiTransport(options);
+        _transport = new VerifierApi(options);
     }
 
     /// <summary>The backoff sleep between retries. A seam so tests can skip real delays.</summary>

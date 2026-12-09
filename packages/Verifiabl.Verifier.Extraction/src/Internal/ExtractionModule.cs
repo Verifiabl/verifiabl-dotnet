@@ -63,8 +63,11 @@ internal static class ExtractionModule
     private static readonly Lazy<Task> Loading = new(StartLoading, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The text of every QR code in an image file.</summary>
-    internal static IReadOnlyList<string> ReadImage(byte[] file, CancellationToken cancellationToken) =>
-        ReadImage(LoadedModule(), file, MaxMemoryBytes, cancellationToken);
+    /// <param name="file">The file's bytes, which are read only until they are copied into the instance.</param>
+    /// <param name="cancellationToken">Stops the read within about one epoch tick.</param>
+    /// <param name="fileCopied">Called once <paramref name="file"/> will not be read again, or null.</param>
+    internal static IReadOnlyList<string> ReadImage(byte[] file, CancellationToken cancellationToken, Action? fileCopied = null) =>
+        ReadImage(LoadedModule(), file, MaxMemoryBytes, cancellationToken, fileCopied);
 
     /// <summary>Read with a lower memory cap than <see cref="MaxMemoryBytes"/>; for tests.</summary>
     internal static IReadOnlyList<string> ReadImage(byte[] file, long maxMemoryBytes, CancellationToken cancellationToken) =>
@@ -75,16 +78,22 @@ internal static class ExtractionModule
         WasmModule module,
         byte[] file,
         long maxMemoryBytes,
-        CancellationToken cancellationToken) =>
-        RunFile(module, file, "vf_read_image", maxMemoryBytes, cancellationToken, ExtractionResult.ParseCodes);
+        CancellationToken cancellationToken,
+        Action? fileCopied = null) =>
+        RunFile(module, file, "vf_read_image", maxMemoryBytes, cancellationToken, ExtractionResult.ParseCodes, fileCopied);
 
     /// <summary>A PDF's metadata payloads or, when it has none, the QR codes on its rendered pages.</summary>
-    internal static SandboxedPdfPayloads ReadPdf(byte[] file, CancellationToken cancellationToken) =>
-        ReadPdf(LoadedModule(), file, cancellationToken);
+    /// <inheritdoc cref="ReadImage(byte[], CancellationToken, Action?)"/>
+    internal static SandboxedPdfPayloads ReadPdf(byte[] file, CancellationToken cancellationToken, Action? fileCopied = null) =>
+        ReadPdf(LoadedModule(), file, cancellationToken, fileCopied);
 
-    /// <inheritdoc cref="ReadImage(WasmModule, byte[], long, CancellationToken)"/>
-    internal static SandboxedPdfPayloads ReadPdf(WasmModule module, byte[] file, CancellationToken cancellationToken) =>
-        RunFile(module, file, "vf_read_pdf", MaxMemoryBytes, cancellationToken, ExtractionResult.ParsePdf);
+    /// <inheritdoc cref="ReadImage(WasmModule, byte[], long, CancellationToken, Action?)"/>
+    internal static SandboxedPdfPayloads ReadPdf(
+        WasmModule module,
+        byte[] file,
+        CancellationToken cancellationToken,
+        Action? fileCopied = null) =>
+        RunFile(module, file, "vf_read_pdf", MaxMemoryBytes, cancellationToken, ExtractionResult.ParsePdf, fileCopied);
 
     /// <summary>
     /// The text of every QR code in pixels that the caller decoded: rows from
@@ -120,7 +129,7 @@ internal static class ExtractionModule
         CancellationToken cancellationToken) =>
         ReadPixels(LoadedModule(), pixels, width, height, format, maxMemoryBytes, cancellationToken);
 
-    /// <inheritdoc cref="ReadImage(WasmModule, byte[], long, CancellationToken)"/>
+    /// <inheritdoc cref="ReadImage(WasmModule, byte[], long, CancellationToken, Action?)"/>
     internal static IReadOnlyList<string> ReadPixels(
         WasmModule module,
         byte[] pixels,
@@ -201,7 +210,8 @@ internal static class ExtractionModule
         string export,
         long maxMemoryBytes,
         CancellationToken cancellationToken,
-        Func<byte[], T?> parseResult)
+        Func<byte[], T?> parseResult,
+        Action? fileCopied)
         where T : class
     {
         // Before an instance exists, so the module never allocates for an oversized file.
@@ -210,7 +220,7 @@ internal static class ExtractionModule
             throw FileTooLarge();
         }
 
-        return Run(module, file, export, [QrImage.MaxPixels], maxMemoryBytes, cancellationToken, parseResult);
+        return Run(module, file, export, [QrImage.MaxPixels], maxMemoryBytes, cancellationToken, parseResult, fileCopied);
     }
 
     // Runs the export on the input in a new instance. The arguments are what

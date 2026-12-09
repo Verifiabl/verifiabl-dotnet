@@ -229,8 +229,9 @@ public class ClientOAuthTests
             : FakeHttpHandler.Json(HttpStatusCode.OK, RegistrationJson));
         VerifiablClient client = Client(handler);
 
-        await Assert.ThrowsAsync<VerifiablAuthException>(
+        VerifiablAuthException error = await Assert.ThrowsAsync<VerifiablAuthException>(
             () => client.RegisterNonPiiAsync(ValidRequest()));
+        Assert.Equal(200, error.Status);
     }
 
     [Theory]

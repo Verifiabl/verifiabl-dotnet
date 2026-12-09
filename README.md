@@ -46,6 +46,10 @@ gh attestation verify unsigned.nupkg \
   --deny-self-hosted-runners
 ```
 
+## Security
+
+[SECURITY.md](SECURITY.md) tells you how to report a vulnerability.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

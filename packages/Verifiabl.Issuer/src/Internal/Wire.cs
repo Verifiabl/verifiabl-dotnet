@@ -405,47 +405,6 @@ internal static class Wire
         return new VerifiablErrorBody(error, code, ReadString(root, "detail"), fieldErrors);
     }
 
-    internal sealed class TokenResponse
-    {
-        internal TokenResponse(string accessToken, double expiresInSeconds)
-        {
-            AccessToken = accessToken;
-            ExpiresInSeconds = expiresInSeconds;
-        }
-
-        internal string AccessToken { get; }
-
-        internal double ExpiresInSeconds { get; }
-    }
-
-    internal static TokenResponse? TokenFromWire(JsonElement root)
-    {
-        if (root.ValueKind != JsonValueKind.Object)
-        {
-            return null;
-        }
-
-        string? accessToken = ReadString(root, "access_token");
-        string? tokenType = ReadString(root, "token_type");
-        if (accessToken is null
-            || accessToken.Length == 0
-            // RFC 6749 §7.1: token_type is case-insensitive.
-            || !string.Equals(tokenType, "Bearer", StringComparison.OrdinalIgnoreCase)
-            || !root.TryGetProperty("expires_in", out JsonElement expiresElement)
-            || expiresElement.ValueKind != JsonValueKind.Number)
-        {
-            return null;
-        }
-
-        double expiresIn = expiresElement.GetDouble();
-        if (double.IsNaN(expiresIn) || double.IsInfinity(expiresIn) || expiresIn <= 0)
-        {
-            return null;
-        }
-
-        return new TokenResponse(accessToken, expiresIn);
-    }
-
     private static string ReadReference(JsonElement obj, string name)
     {
         string? value = ReadString(obj, name);

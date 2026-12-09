@@ -636,7 +636,8 @@ public class VerifierClientTests
         VerifierAuthException error = await Assert.ThrowsAsync<VerifierAuthException>(
             () => client.VerifyAsync(new VerificationRequest(Barcode)));
 
-        Assert.True(error.IsRetryable);
+        Assert.Equal(200, error.Status);
+        Assert.False(error.IsRetryable);
         Assert.Null(error.RequestId);
         Assert.Null(error.RetryAfter);
     }
@@ -656,7 +657,7 @@ public class VerifierClientTests
         VerifierAuthException error = await Assert.ThrowsAsync<VerifierAuthException>(
             () => client.VerifyAsync(new VerificationRequest(Barcode)));
 
-        Assert.True(error.IsRetryable);
+        Assert.False(error.IsRetryable);
         Assert.Equal(TimeSpan.FromSeconds(60), error.RetryAfter);
     }
 

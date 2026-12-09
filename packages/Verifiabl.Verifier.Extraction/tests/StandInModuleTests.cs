@@ -48,14 +48,26 @@ public class StandInModuleTests
         Assert.Equal(status, Status(budget, token => ReadAsPixels(standIn, token, pixelsCopied: null)));
     }
 
-    [Fact]
-    public void StopsARunningReadWhenItsTokenIsCancelled()
+    [Theory]
+    [InlineData("image")]
+    [InlineData("pdf")]
+    [InlineData("pixels")]
+    public void StopsARunningReadWhenItsTokenIsCancelled(string input)
     {
-        using var cancellation = new CancellationTokenSource();
+        // The guard fails a read that never says its input is copied, instead of hanging the run.
+        using var cancellation = new CancellationTokenSource(HangGuard);
+        bool copied = false;
 
         // Cancelled once the input is copied, after the read's own checks and before the module spins.
-        Assert.ThrowsAny<OperationCanceledException>(
-            () => ReadAsPixels(StandInModules.Spins, cancellation.Token, pixelsCopied: cancellation.Cancel));
+        Assert.ThrowsAny<OperationCanceledException>(() => ReadWithSpins(
+            input,
+            cancellation.Token,
+            () =>
+            {
+                copied = true;
+                cancellation.Cancel();
+            }));
+        Assert.True(copied);
     }
 
     [Fact]
@@ -96,6 +108,23 @@ public class StandInModuleTests
             ExtractionModule.MaxMemoryBytes,
             cancellationToken,
             pixelsCopied);
+
+    private static void ReadWithSpins(string input, CancellationToken cancellationToken, Action inputCopied)
+    {
+        WasmModule spins = StandInModules.Spins;
+        switch (input)
+        {
+            case "image":
+                ExtractionModule.ReadImage(spins, SmallFile, ExtractionModule.MaxMemoryBytes, cancellationToken, inputCopied);
+                break;
+            case "pdf":
+                ExtractionModule.ReadPdf(spins, SmallFile, cancellationToken, inputCopied);
+                break;
+            default:
+                ReadAsPixels(spins, cancellationToken, inputCopied);
+                break;
+        }
+    }
 
     /// <summary>The status of a read whose token is cancelled after <paramref name="budget"/>.</summary>
     private static string Status(TimeSpan budget, Action<CancellationToken> read)

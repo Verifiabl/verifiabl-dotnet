@@ -26,14 +26,14 @@ internal static class IssuerExample
             "PAY-1001",
             new AustralianPiiFields
             {
-                EmployeeName = "Ana Leota",
+                EmployeeName = "Rowan Han",
                 Position = "Senior Developer",
                 Department = "Engineering",
                 EmployerName = "Example Software Pty Ltd",
                 EmployerAbn = "12 345 678 901",
                 Bsb = "062-000",
                 AccountNumber = "****5678",
-                AccountName = "A Leota",
+                AccountName = "R Han",
                 Address = new AustralianAddress
                 {
                     Lines = ["12 Example St"],
@@ -44,27 +44,67 @@ internal static class IssuerExample
             },
             new AustralianPayslipV2
             {
-                // v2 allows a payslip that prints only the period end.
-                PeriodEnd = new DateOnly(2026, 8, 31),
-                PaymentDate = new DateOnly(2026, 9, 4),
+                PeriodStart = new DateOnly(2026, 3, 21),
+                PeriodEnd = new DateOnly(2026, 4, 3),
+                PaymentDate = new DateOnly(2026, 4, 4),
                 Currency = PayslipCurrencies.Aud,
-                PayFrequency = AustralianPayFrequencies.Monthly,
-                Gross = 9000.00m,
-                Paygw = 2250.00m,
-                Net = 6750.00m,
-                Earnings = [AustralianPayslipV2EarningsItem.Ordinary(9000.00m)],
+                PayFrequency = AustralianPayFrequencies.Fortnightly,
+                EmploymentBasis = AustralianEmploymentBases.FullTime,
+                Gross = 4153.85m,
+                TaxableGross = 3953.85m,
+                Paygw = 911.00m,
+                Net = 3077.35m,
+                Earnings =
+                [
+                    AustralianPayslipV2EarningsItem.Ordinary(3738.43m),
+                    AustralianPayslipV2EarningsItem.PaidLeave(
+                        AustralianPaidLeaveTypes.OtherPaidLeave, 415.42m, units: 7.6m, rate: 54.66m),
+                ],
+                SalarySacrifice =
+                [
+                    new AustralianPayslipV2SalarySacrificeItem
+                    {
+                        Type = AustralianSalarySacrificeTypes.Super,
+                        Amount = 200.00m,
+                    },
+                ],
+                Deductions =
+                [
+                    new AustralianPayslipV2DeductionsItem
+                    {
+                        Type = AustralianDeductionTypes.OtherPostTax,
+                        Amount = 45.50m,
+                    },
+                ],
+                Superannuation =
+                [
+                    new AustralianPayslipV2SuperannuationItem
+                    {
+                        ContributionType = AustralianSuperContributionTypes.SuperannuationGuarantee,
+                        Amount = 498.46m,
+                        Rate = 12m,
+                    },
+                    new AustralianPayslipV2SuperannuationItem
+                    {
+                        ContributionType = AustralianSuperContributionTypes.SalarySacrifice,
+                        Amount = 200.00m,
+                    },
+                ],
+                Reimbursements = 80.00m,
+                YtdGross = 83077.00m,
+                YtdPaygw = 18220.00m,
             }),
         new(
             "PAY-1002",
             new NewZealandPiiFields
             {
-                EmployeeName = "Ana Leota",
+                EmployeeName = "Rowan Han",
                 IrdNumber = "***-***-***",
                 Position = "Senior Developer",
                 Department = "Engineering",
                 EmployerName = "Example Software Limited",
                 AccountNumber = "**-****-*******-**",
-                AccountName = "A Leota",
+                AccountName = "R Han",
                 Address = new NewZealandAddress
                 {
                     Lines = ["12 Example Street"],
@@ -75,13 +115,42 @@ internal static class IssuerExample
             },
             new NewZealandPayslipV2
             {
-                PeriodEnd = new DateOnly(2026, 8, 31),
-                PaymentDate = new DateOnly(2026, 9, 4),
+                PeriodStart = new DateOnly(2026, 4, 6),
+                PeriodEnd = new DateOnly(2026, 4, 19),
+                PaymentDate = new DateOnly(2026, 4, 22),
                 Currency = PayslipCurrencies.Nzd,
-                Gross = 9000.00m,
-                Paye = 2283.96m,
-                Net = 6716.04m,
-                Earnings = [NewZealandPayslipV2EarningsItem.Ordinary(9000.00m)],
+                PayCycle = "Fortnightly",
+                TaxCode = "M SL",
+                EmploymentType = "Permanent",
+                HoursPaid = 80m,
+                Gross = 3000.00m,
+                Paye = 660.00m,
+                Net = 2135.00m,
+                Earnings =
+                [
+                    NewZealandPayslipV2EarningsItem.Ordinary(2850.00m, units: 76m, rate: 37.50m),
+                    NewZealandPayslipV2EarningsItem.Overtime(150.00m, units: 4m, rate: 37.50m),
+                ],
+                StudentLoan = 100.00m,
+                KiwisaverEmployeeDeduction = 105.00m,
+                KiwisaverEmployeeRate = 3.5m,
+                KiwisaverEmployerContribution = 105.00m,
+                Esct = 18.37m,
+                LeaveBalances = new NewZealandPayslipV2LeaveBalances
+                {
+                    Annual = new NewZealandPayslipV2LeaveBalancesAnnual
+                    {
+                        Amount = 4m,
+                        Unit = NewZealandLeaveBalanceUnits.Weeks,
+                    },
+                    Sick = new NewZealandPayslipV2LeaveBalancesSick
+                    {
+                        Amount = 10m,
+                        Unit = NewZealandLeaveBalanceUnits.Days,
+                    },
+                },
+                YtdGross = 3000.00m,
+                YtdPaye = 660.00m,
             }),
     ];
 

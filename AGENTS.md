@@ -2,13 +2,14 @@
 
 ## Layout
 
-Each NuGet package lives in `packages/<PackageId>/`, with its project in `src/`, its tests in `tests/` and its NuGet README. A release target's changelog is in its main package folder. Examples live in `examples/<role>/`.
+Each NuGet package lives in `packages/<PackageId>/`, with its project in `src/`, its tests in `tests/` and its NuGet README. Source that several packages compile in lives in `shared/`. A release target's changelog is in its main package folder. Examples live in `examples/<role>/`.
 
 ## Rules
 
 - Keep offline `Verifiabl` code separate from networked `Verifiabl.Client`. Keep dependency injection optional. Do not add verifier functions to issuer packages.
 - Preserve public APIs, strong naming, target frameworks and thread-safe client/token reuse.
-- `Verifiabl.Verifier` holds no keys and never decrypts. It sends barcode text to the API unchanged and leaves validation to the API. `VerifiablPayloadText` only recognises payload-shaped text, so integrators with their own extraction need no add-on. It does not depend on `Verifiabl.Issuer`; its transport is a copy of the issuer client's, so keep token and retry behaviour in step.
+- Keep OAuth, retries, deadlines and connection pooling in the [shared transport](DEVELOPMENT.md#shared-transport), not in a package. Packages map its responses and faults to their own exceptions. Do not move it into a NuGet package of its own.
+- `Verifiabl.Verifier` holds no keys and never decrypts. It sends barcode text to the API unchanged and leaves validation to the API. `VerifiablPayloadText` only recognises payload-shaped text, so integrators with their own extraction need no add-on. It does not depend on `Verifiabl.Issuer`.
 - Verify a document's metadata payload, and read its QR code only when there is no metadata payload. Do not compare the two or report how they differ.
 - Keep the verifier core limited to already-extracted payloads. Optional PDF/image extraction composes with `IVerifierClient.VerifyAsync`; verifier-specific mapping runs after verification in application-owned adapters. A verification shows that the payload matches the issuer's registered record, not that the document's visible contents do.
 - `IVerifierClient` keeps one method. Add per-verification inputs as init-only properties on `VerificationRequest`, and add only fields the API accepts.

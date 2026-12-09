@@ -38,9 +38,8 @@ public abstract class VerifierException : Exception
     /// Whether the same call may succeed later, such as after an outage or rate
     /// limit. It does not show whether the previous attempt completed. To retry,
     /// send the same <see cref="VerificationRequest"/> again, so Verifiabl does
-    /// not charge twice. Verification requests may already have retried up to
-    /// <see cref="VerifierClientOptions.MaxRetries"/> times; token-endpoint
-    /// failures are not automatically retried.
+    /// not charge twice. The client may already have retried up to
+    /// <see cref="VerifierClientOptions.MaxRetries"/> times, token requests included.
     /// </summary>
     public abstract bool IsRetryable { get; }
 
