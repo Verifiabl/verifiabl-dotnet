@@ -75,6 +75,33 @@ public class ClientConstructionTests
         }));
     }
 
+    [Theory]
+    [InlineData("https://auth.staging.verifiabl.io/oauth/token")]
+    [InlineData("https://auth.agent1.vf.localhost/oauth/token")]
+    [InlineData("http://auth.localhost/oauth/token")]
+    public void AllowsStagingAndLocalhostTokenUrls(string tokenUrl)
+    {
+        var client = new VerifiablClient(new VerifiablClientOptions
+        {
+            Auth = VerifiablAuth.ClientCredentials("id", "secret", new Uri(tokenUrl)),
+        });
+
+        Assert.NotNull(client);
+    }
+
+    [Theory]
+    [InlineData("http://auth.staging.verifiabl.io/oauth/token")]
+    [InlineData("https://auth.staging.verifiabl.io.example/oauth/token")]
+    [InlineData("https://localhost.example/oauth/token")]
+    [InlineData("https://evillocalhost/oauth/token")]
+    public void RejectsLookalikeTokenHosts(string tokenUrl)
+    {
+        Assert.Throws<ArgumentException>(() => new VerifiablClient(new VerifiablClientOptions
+        {
+            Auth = VerifiablAuth.ClientCredentials("id", "secret", new Uri(tokenUrl)),
+        }));
+    }
+
     [Fact]
     public void AllowsLoopbackTokenUrlsForDevelopment()
     {

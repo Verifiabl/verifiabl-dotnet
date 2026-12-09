@@ -160,7 +160,7 @@ Each `VerificationRequest` has its own `IdempotencyKey`. Each attempt sends it i
 
 ### Built-in retries
 
-One deadline covers the token, the verification and the retry delays. The SDK retries a transient HTTP or network failure up to `MaxRetries` times (default 2). Set `MaxRetries = 0` to stop these retries. A token-endpoint failure gives `VerifierAuthException`. The SDK refreshes a rejected token once for each attempt.
+One deadline covers the token, the verification and the retry delays. The SDK retries a transient HTTP or network failure up to `MaxRetries` times (default 2), on the token endpoint as well as the API; both count against the same limit. Set `MaxRetries = 0` to stop these retries. A token-endpoint failure gives `VerifierAuthException`. The SDK refreshes a rejected token once for each attempt.
 
 If a `Retry-After` or a delay goes past the deadline, the SDK does not retry. The call fails with the last response and its `RetryAfter`, not with a timeout.
 

@@ -6,7 +6,7 @@ using Xunit;
 namespace Verifiabl.Tests;
 
 /// <summary>
-/// The IV reuse rejection the API added in VER-422. The detail strings below are
+/// The API's IV reuse rejection. The detail strings below are
 /// copied from the API's two variants so the SDK is held to the real wire shape.
 /// </summary>
 public class ClientIvReuseTests

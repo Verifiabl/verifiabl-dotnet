@@ -10,7 +10,7 @@ namespace Verifiabl.Verifier.Extraction.Images;
 /// </remarks>
 public static class PayslipImageReader
 {
-    /// <summary>The largest image file read: 20 MiB, the same limit as the Verifiabl portal.</summary>
+    /// <summary>The largest image file read: 20 MiB.</summary>
     public const int MaxFileBytes = SandboxModule.MaxFileBytes;
 
     private const int ChunkBytes = 81920;
@@ -23,7 +23,11 @@ public static class PayslipImageReader
     /// The file is too large, cannot be decoded, or shows two different Verifiabl QR codes.
     /// </exception>
     /// <exception cref="InvalidOperationException">Wasmtime's native library could not be loaded.</exception>
-    public static ImagePayload Read(byte[] file, CancellationToken cancellationToken = default)
+    public static ImagePayload Read(byte[] file, CancellationToken cancellationToken = default) =>
+        Read(file, fileCopied: null, cancellationToken);
+
+    /// <summary>Read the QR code, calling <paramref name="fileCopied"/> once <paramref name="file"/> will not be read again.</summary>
+    private static ImagePayload Read(byte[] file, Action? fileCopied, CancellationToken cancellationToken)
     {
         if (file is null)
         {
@@ -36,7 +40,7 @@ public static class PayslipImageReader
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        IReadOnlyList<string> codes = ExtractionModule.ReadImage(file, cancellationToken);
+        IReadOnlyList<string> codes = ExtractionModule.ReadImage(file, cancellationToken, fileCopied);
         return new ImagePayload(QrPayloadReader.SelectPayload(codes));
     }
 
@@ -73,13 +77,10 @@ public static class PayslipImageReader
             throw TooLarge();
         }
 
-        // Decoding may outlive this call after a timeout, so it must not read an
-        // array the caller could clear or reuse once the call returns.
-        byte[] owned = (byte[])file.Clone();
         await SandboxModule.LoadAsync(cancellationToken).ConfigureAwait(false);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(options.Timeout);
-        return await ExtractAsync(owned, options, deadline.Token, cancellationToken).ConfigureAwait(false);
+        return await ExtractAsync(file, options, deadline.Token, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -120,6 +121,9 @@ public static class PayslipImageReader
         return await ExtractAsync(bytes, options, deadline.Token, cancellationToken).ConfigureAwait(false);
     }
 
+    // The array may be the caller's. It is copied into the sandbox once a slot
+    // is free, so a waiting call holds no second copy, and the call does not
+    // return while a read abandoned after a timeout still reads it.
     private static async Task<ImagePayload> ExtractAsync(
         byte[] file,
         ImageReadOptions options,
@@ -128,7 +132,9 @@ public static class PayslipImageReader
     {
         try
         {
-            return await ExtractionWork.Shared.RunAsync(token => Read(file, token), deadline).ConfigureAwait(false);
+            return await ExtractionWork.Shared
+                .RunOverCallerBufferAsync((token, fileCopied) => Read(file, fileCopied, token), deadline)
+                .ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (IsDeadline(deadline, cancellationToken))
         {

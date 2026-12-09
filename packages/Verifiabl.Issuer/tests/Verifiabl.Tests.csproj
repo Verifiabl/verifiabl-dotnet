@@ -23,6 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\..\shared\Testing\*.cs" LinkBase="Shared\Testing" />
+    <Using Include="Verifiabl.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\src\Verifiabl.csproj" />
     <ProjectReference Include="..\..\Verifiabl.Issuer.Extensions.DependencyInjection\src\Verifiabl.Extensions.DependencyInjection.csproj" />
   </ItemGroup>
