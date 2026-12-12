@@ -54,7 +54,7 @@
     <!-- Keep the cross-platform lockfile identical when Windows uses installed reference assemblies. -->
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.12" />
-    <PackageReference Include="System.Text.Json" Version="10.0.12" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
