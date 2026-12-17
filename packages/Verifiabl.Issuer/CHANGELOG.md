@@ -6,6 +6,20 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-17
+
+### Added
+
+- `NewZealandPayslipV2` takes `NonTaxableAllowances`, for allowances that are
+  not taxable and are not reimbursing payments. They are not part of `Gross`.
+- `VerifiablApiException` and `VerifiablAuthException` have `RetryAfter`, the
+  delay that the server asked for in `Retry-After`.
+
+### Security
+
+- On .NET Framework, `Verifiabl.Issuer` depends on `System.Text.Json` and
+  `Microsoft.Bcl.Cryptography` 10.0.16, which fix [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
+
 ## [1.2.0] - 2026-12-09
 
 ### Changed

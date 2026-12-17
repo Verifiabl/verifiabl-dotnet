@@ -33,40 +33,11 @@ public class TransportSafetyTests
     private static bool IsTokenRequest(HttpRequestMessage request) =>
         request.RequestUri!.AbsolutePath.Contains("oauth");
 
-    // The handler hands each response to HttpClient, which disposes it.
-    private static HttpResponseMessage FaultingResponse() =>
-        new(HttpStatusCode.OK) { Content = new FaultingContent() };
-
     private static HttpResponseMessage HtmlResponse(HttpStatusCode status, string charset)
     {
         var content = new ByteArrayContent("<html>busy</html>"u8.ToArray());
         content.Headers.TryAddWithoutValidation("Content-Type", $"text/html; charset={charset}");
         return new HttpResponseMessage(status) { Content = content };
-    }
-
-    [Fact]
-    public async Task ABodyReadFaultIsRetried()
-    {
-        int apiCalls = 0;
-        var handler = new FakeHttpHandler
-        {
-            Responder = (request, _, _) =>
-            {
-                if (IsTokenRequest(request))
-                {
-                    return Task.FromResult(FakeHttpHandler.Token());
-                }
-
-                return Task.FromResult(apiCalls++ == 0
-                    ? FaultingResponse()
-                    : FakeHttpHandler.Json(HttpStatusCode.OK, VerifiedJson));
-            },
-        };
-
-        await Client(handler).VerifyAsync(new VerificationRequest(Barcode));
-
-        Assert.Equal(2, apiCalls);
-        Assert.Single(handler.ApiRequests.Select(request => request.IdempotencyKey).Distinct());
     }
 
     [Theory]

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using Verifiabl.Client;
 using Xunit;
 
@@ -106,6 +107,26 @@ public class ClientTransportSafetyTests
 
         Assert.DoesNotContain("leaked", error.ToString());
         Assert.Empty(handler.ApiRequests);
+    }
+
+    [Fact]
+    public async Task ATokenFailureReportsItsRetryAfter()
+    {
+        var handler = new FakeHttpHandler
+        {
+            Responder = (_, _, _) =>
+            {
+                HttpResponseMessage response = FakeHttpHandler.Json(HttpStatusCode.ServiceUnavailable, "{}");
+                response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(60));
+                return Task.FromResult(response);
+            },
+        };
+
+        VerifiablAuthException error = await Assert.ThrowsAsync<VerifiablAuthException>(
+            () => Client(handler).RegisterNonPiiAsync(ValidRequest()));
+
+        Assert.Equal(503, error.Status);
+        Assert.Equal(TimeSpan.FromSeconds(60), error.RetryAfter);
     }
 
     [Fact]

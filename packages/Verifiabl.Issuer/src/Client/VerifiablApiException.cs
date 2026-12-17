@@ -18,8 +18,8 @@ namespace Verifiabl.Client;
 /// </remarks>
 public class VerifiablApiException : VerifiablException
 {
-    internal VerifiablApiException(int status, VerifiablErrorBody? body, string? requestId)
-        : this(status, body, requestId, body?.Error ?? $"Verifiabl API request failed with status {status}")
+    internal VerifiablApiException(int status, VerifiablErrorBody? body, string? requestId, TimeSpan? retryAfter)
+        : this(status, body, requestId, retryAfter, body?.Error ?? $"Verifiabl API request failed with status {status}")
     {
     }
 
@@ -27,6 +27,7 @@ public class VerifiablApiException : VerifiablException
         int status,
         VerifiablErrorBody? body,
         string? requestId,
+        TimeSpan? retryAfter,
         string message)
         : base(message)
     {
@@ -34,6 +35,7 @@ public class VerifiablApiException : VerifiablException
         Code = body?.Code ?? VerifiablErrorCodes.InternalError;
         Body = body;
         RequestId = requestId;
+        RetryAfter = retryAfter;
     }
 
     /// <summary>HTTP status code of the failed response.</summary>
@@ -52,19 +54,26 @@ public class VerifiablApiException : VerifiablException
     public string? RequestId { get; }
 
     /// <summary>
+    /// Wait the server asked for in <c>Retry-After</c>. Null if absent or
+    /// unusable. Does not mean the request is safe to retry.
+    /// </summary>
+    public TimeSpan? RetryAfter { get; }
+
+    /// <summary>
     /// Pick the exception type for a failed response. Dispatch is on the code
     /// alone, the part of the contract the API commits to keeping stable.
     /// </summary>
     internal static VerifiablApiException FromResponse(
         int status,
         VerifiablErrorBody? body,
-        string? requestId)
+        string? requestId,
+        TimeSpan? retryAfter)
     {
         if (body?.Code == VerifiablErrorCodes.IvReused)
         {
-            return new VerifiablIvReuseException(status, body, requestId);
+            return new VerifiablIvReuseException(status, body, requestId, retryAfter);
         }
 
-        return new VerifiablApiException(status, body, requestId);
+        return new VerifiablApiException(status, body, requestId, retryAfter);
     }
 }

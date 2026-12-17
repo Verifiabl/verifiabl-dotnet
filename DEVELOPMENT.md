@@ -14,15 +14,8 @@ The committed `global.json` keeps builds on the latest installed .NET 10 feature
 package update, run `dotnet restore --force-evaluate` and commit the resulting lockfile changes. Linux
 and macOS can build all library targets. Windows CI additionally runs the .NET Framework 4.7.2 tests.
 
-The .NET Framework tests only run on Windows, but any OS can compile them. Build them before pushing
-to catch APIs that .NET Framework lacks:
-
-```sh
-dotnet build Verifiabl.slnx --configuration Release --framework net472 --artifacts-path artifacts/net472 -p:BuildNetFrameworkTests=true -p:RestoreLockedMode=true
-```
-
-The separate artifacts path keeps this build from replacing the normal restore output. With
-`BuildNetFrameworkTests`, test projects use `packages.windows.lock.json`.
+Every OS compiles the .NET Framework tests, which catches APIs that .NET Framework lacks, but only
+Windows runs them.
 
 By default the [issuer example](examples/issuer/SelfManagedIssuer/), the
 [payload verifier example](examples/verifier/PayloadVerifier/) and the

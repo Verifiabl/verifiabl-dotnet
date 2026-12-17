@@ -152,6 +152,13 @@ internal static class GeneratedPayslipCopies
         YtdAmount = source.YtdAmount,
     };
 
+    internal static NewZealandPayslipV2NonTaxableAllowancesItem Copy(NewZealandPayslipV2NonTaxableAllowancesItem source) => new()
+    {
+        AllowanceType = source.AllowanceType,
+        Amount = source.Amount,
+        YtdAmount = source.YtdAmount,
+    };
+
     internal static NewZealandPayslipV2LeaveBalancesAnnual Copy(NewZealandPayslipV2LeaveBalancesAnnual source) => new()
     {
         Amount = source.Amount,
@@ -233,6 +240,7 @@ internal static class GeneratedPayslipCopies
         KiwisaverEmployerContribution = source.KiwisaverEmployerContribution,
         Esct = source.Esct,
         Deductions = source.Deductions is null ? null : source.Deductions.Select(item => item is null ? null! : Copy(item)).ToList(),
+        NonTaxableAllowances = source.NonTaxableAllowances is null ? null : source.NonTaxableAllowances.Select(item => item is null ? null! : Copy(item)).ToList(),
         Reimbursements = source.Reimbursements,
         LeaveBalances = source.LeaveBalances is null ? null : Copy(source.LeaveBalances),
         Ytd = source.Ytd is null ? null : Copy(source.Ytd),

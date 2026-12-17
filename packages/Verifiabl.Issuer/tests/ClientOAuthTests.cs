@@ -123,39 +123,6 @@ public class ClientOAuthTests
     }
 
     [Fact]
-    public async Task RefreshesTheTokenAndRetriesOnceOnA401()
-    {
-        int apiCalls = 0;
-        int tokenCalls = 0;
-        var handler = new FakeHttpHandler();
-        handler.Responder = (request, _, _) =>
-        {
-            if (IsTokenRequest(request))
-            {
-                tokenCalls++;
-                return Task.FromResult(FakeHttpHandler.Token($"token-{tokenCalls}"));
-            }
-
-            apiCalls++;
-            return Task.FromResult(apiCalls == 1
-                ? FakeHttpHandler.Json(
-                    HttpStatusCode.Unauthorized,
-                    "{\"error\":\"expired\",\"code\":\"UNAUTHORIZED\"}")
-                : FakeHttpHandler.Json(HttpStatusCode.OK, RegistrationJson));
-        };
-        VerifiablClient client = Client(handler);
-
-        RegisterNonPiiResponse response = await client.RegisterNonPiiAsync(ValidRequest());
-
-        Assert.Equal(Reference, response.VerifiablReference);
-        Assert.Equal(2, tokenCalls);
-        Assert.Equal(2, apiCalls);
-        Assert.Equal(
-            ["Bearer token-1", "Bearer token-2"],
-            handler.ApiRequests.Select(r => r.Authorization));
-    }
-
-    [Fact]
     public async Task SurfacesAPersistent401AfterOneRetry()
     {
         int apiCalls = 0;

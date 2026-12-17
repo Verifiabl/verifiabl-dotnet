@@ -991,6 +991,24 @@ public sealed class NewZealandPayslipV2DeductionsItem
 }
 
 /// <summary>Generated AU/NZ v2 non-PII wire fields; the API validates values.</summary>
+public sealed class NewZealandPayslipV2NonTaxableAllowancesItem
+{
+    /// <summary>Wire field <c>allowance_type</c>; see <see cref="NewZealandAllowanceTypes"/>.</summary>
+    [JsonPropertyName("allowance_type")]
+    public required string AllowanceType { get; init; }
+
+    /// <summary>Wire field <c>amount</c>.</summary>
+    [JsonPropertyName("amount")]
+    [JsonConverter(typeof(PayslipDecimalConverter))]
+    public required decimal Amount { get; init; }
+
+    /// <summary>Wire field <c>ytd_amount</c>.</summary>
+    [JsonPropertyName("ytd_amount")]
+    [JsonConverter(typeof(PayslipDecimalConverter))]
+    public decimal? YtdAmount { get; init; }
+}
+
+/// <summary>Generated AU/NZ v2 non-PII wire fields; the API validates values.</summary>
 public sealed class NewZealandPayslipV2LeaveBalancesAnnual
 {
     /// <summary>Wire field <c>amount</c>.</summary>
@@ -1270,6 +1288,10 @@ public sealed class NewZealandPayslipV2
     /// <summary>Wire field <c>deductions</c>.</summary>
     [JsonPropertyName("deductions")]
     public IReadOnlyList<NewZealandPayslipV2DeductionsItem>? Deductions { get; init; }
+
+    /// <summary>Wire field <c>non_taxable_allowances</c>.</summary>
+    [JsonPropertyName("non_taxable_allowances")]
+    public IReadOnlyList<NewZealandPayslipV2NonTaxableAllowancesItem>? NonTaxableAllowances { get; init; }
 
     /// <summary>Wire field <c>reimbursements</c>.</summary>
     [JsonPropertyName("reimbursements")]

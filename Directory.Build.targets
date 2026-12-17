@@ -1,6 +1,14 @@
 <Project>
 
   <!--
+    Every OS restores and compiles the net472 tests, so each test project has
+    one lockfile, which Dependabot can update. Only Windows can run them.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472' and '$(OS)' != 'Windows_NT'">
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <!--
     An application or test project that references Verifiabl.Verifier.Extraction
     by project gets Wasmtime's library for its own runtime, as a package
     reference does from the package's runtimes/ folder.

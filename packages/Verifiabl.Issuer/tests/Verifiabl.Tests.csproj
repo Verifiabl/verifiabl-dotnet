@@ -1,11 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
-    <!-- net472 exercises the .NET Framework build; see Directory.Build.props. -->
-    <TargetFrameworks Condition="'$(BuildNetFrameworkTests)' == 'true'">net8.0;net10.0;net472</TargetFrameworks>
-    <!-- Adding net472 changes the target set, so it needs its own lockfile. -->
-    <NuGetLockFilePath Condition="'$(BuildNetFrameworkTests)' == 'true'">packages.windows.lock.json</NuGetLockFilePath>
+    <!-- net472 exercises the .NET Framework build; see Directory.Build.targets. -->
+    <TargetFrameworks>net8.0;net10.0;net472</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
@@ -34,6 +31,10 @@
 
   <ItemGroup>
     <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\..\shared\Testing\Fixtures\transport-fault-cases-v1.json" Link="Fixtures\transport-fault-cases-v1.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
