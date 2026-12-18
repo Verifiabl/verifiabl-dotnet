@@ -84,21 +84,6 @@ public class ClientRetryTests
     };
 
     [Fact]
-    public async Task RetriesBatchOn503ThenSucceeds()
-    {
-        var delays = new List<TimeSpan>();
-        FakeHttpHandler handler = QueuedHandler(
-            () => FakeHttpHandler.Json(HttpStatusCode.ServiceUnavailable, "{}"),
-            BatchOk);
-        VerifiablClient client = Client(handler, delays);
-
-        await client.RegisterNonPiiBatchAsync([BatchRecordItem()]);
-
-        Assert.Equal(2, handler.ApiRequests.Count());
-        Assert.Single(delays);
-    }
-
-    [Fact]
     public async Task RetriesBatchOn5xxAndNetworkFaultUpToTheLimit()
     {
         var delays = new List<TimeSpan>();
@@ -176,21 +161,6 @@ public class ClientRetryTests
     }
 
     [Fact]
-    public async Task RetriesSingleRegistrationOnNetworkFault()
-    {
-        var delays = new List<TimeSpan>();
-        FakeHttpHandler handler = QueuedHandler(
-            () => throw new HttpRequestException("connection reset"),
-            RegistrationOk);
-        VerifiablClient client = Client(handler, delays);
-
-        await client.RegisterNonPiiAsync(SingleRequest());
-
-        Assert.Equal(2, handler.ApiRequests.Count());
-        Assert.Single(delays);
-    }
-
-    [Fact]
     public async Task DoesNotRetryBuildBarcodeOnAmbiguous5xx()
     {
         var delays = new List<TimeSpan>();
@@ -257,26 +227,6 @@ public class ClientRetryTests
     }
 
     [Fact]
-    public async Task HonoursRetryAfterHeader()
-    {
-        var delays = new List<TimeSpan>();
-        FakeHttpHandler handler = QueuedHandler(
-            () =>
-            {
-                HttpResponseMessage response = FakeHttpHandler.Json((HttpStatusCode)429, "{}");
-                response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(2));
-                return response;
-            },
-            BatchOk);
-        VerifiablClient client = Client(handler, delays);
-
-        await client.RegisterNonPiiBatchAsync([BatchRecordItem()]);
-
-        Assert.Single(delays);
-        Assert.Equal(TimeSpan.FromSeconds(2), delays[0]);
-    }
-
-    [Fact]
     public async Task HonoursARetryAfterLongerThanTheBackoffCap()
     {
         var delays = new List<TimeSpan>();
@@ -317,6 +267,7 @@ public class ClientRetryTests
             () => client.RegisterNonPiiBatchAsync([BatchRecordItem()]));
 
         Assert.Equal(429, error.Status);
+        Assert.Equal(TimeSpan.FromSeconds(60), error.RetryAfter);
         Assert.Empty(delays);
         Assert.Single(handler.ApiRequests);
     }

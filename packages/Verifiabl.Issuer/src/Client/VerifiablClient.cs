@@ -209,7 +209,11 @@ public sealed class VerifiablClient : IVerifiablClient
 
         if (!response.IsSuccess)
         {
-            throw VerifiablApiException.FromResponse(response.Status, ParseErrorBody(response), response.RequestId);
+            throw VerifiablApiException.FromResponse(
+                response.Status,
+                ParseErrorBody(response),
+                response.RequestId,
+                response.RetryAfter);
         }
 
         using JsonDocument document = _transport.ParseSuccessBody(response);
@@ -260,7 +264,7 @@ public sealed class VerifiablClient : IVerifiablClient
                 timeout);
 
         public Exception Auth(string message, int? status, TimeSpan? retryAfter, Exception? innerException) =>
-            new VerifiablAuthException(message, status, innerException);
+            new VerifiablAuthException(message, status, retryAfter, innerException);
     }
 
     /// <summary>Reports API requests to <see cref="VerifiablClientOptions"/> hooks.</summary>

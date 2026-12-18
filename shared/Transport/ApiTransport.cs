@@ -79,6 +79,9 @@ internal sealed class ApiTransport
     /// <summary>The bound on a shared token request. A seam so tests need not wait 10 seconds.</summary>
     internal TimeSpan TokenRequestTimeout { get; set; } = DefaultTokenRequestTimeout;
 
+    /// <summary>The wall clock for token expiry and Retry-After dates. A seam so tests can age a token.</summary>
+    internal Func<DateTimeOffset> UtcNow { get; set; } = () => DateTimeOffset.UtcNow;
+
     /// <summary>Runs on the token request's thread once it has cached its token. A seam for tests.</summary>
     internal Action? TokenPublished { get; set; }
 
@@ -335,7 +338,7 @@ internal sealed class ApiTransport
     private async Task<string> GetBearerTokenAsync(RetryBudget budget, CancellationToken cancellationToken)
     {
         CachedToken? cached = _tokenCache;
-        if (cached is not null && cached.IsReusable())
+        if (cached is not null && cached.IsReusable(UtcNow()))
         {
             return cached.AccessToken;
         }
@@ -346,7 +349,7 @@ internal sealed class ApiTransport
         lock (_tokenLock)
         {
             cached = _tokenCache;
-            if (cached is not null && cached.IsReusable())
+            if (cached is not null && cached.IsReusable(UtcNow()))
             {
                 return cached.AccessToken;
             }
@@ -536,7 +539,7 @@ internal sealed class ApiTransport
         }
     }
 
-    private static (CachedToken? Token, TokenFailure? Failure) ParseToken(string text, int status, TimeSpan? retryAfter)
+    private (CachedToken? Token, TokenFailure? Failure) ParseToken(string text, int status, TimeSpan? retryAfter)
     {
         JsonDocument document;
         try
@@ -556,7 +559,7 @@ internal sealed class ApiTransport
                 return (null, TokenFailure.Malformed("Verifiabl OAuth token response had an unexpected shape.", status, retryAfter));
             }
 
-            DateTimeOffset issuedAt = DateTimeOffset.UtcNow;
+            DateTimeOffset issuedAt = UtcNow();
             return (new CachedToken(
                 token.AccessToken,
                 issuedAt,
@@ -564,7 +567,7 @@ internal sealed class ApiTransport
         }
     }
 
-    private static TimeSpan? ReadRetryAfter(HttpResponseMessage response)
+    private TimeSpan? ReadRetryAfter(HttpResponseMessage response)
     {
         RetryConditionHeaderValue? retryAfter = response.Headers.RetryAfter;
         if (retryAfter?.Delta is TimeSpan delta && delta > TimeSpan.Zero)
@@ -574,7 +577,7 @@ internal sealed class ApiTransport
 
         if (retryAfter?.Date is DateTimeOffset date)
         {
-            TimeSpan until = date - DateTimeOffset.UtcNow;
+            TimeSpan until = date - UtcNow();
             if (until > TimeSpan.Zero)
             {
                 return until;
@@ -792,11 +795,11 @@ internal sealed class ApiTransport
 
         internal DateTimeOffset ExpiresAt { get; }
 
-        internal bool IsReusable()
+        internal bool IsReusable(DateTimeOffset now)
         {
             TimeSpan ttl = ExpiresAt - IssuedAt;
             TimeSpan refreshBuffer = TimeSpan.FromTicks(Math.Min(MaxTokenRefreshBuffer.Ticks, ttl.Ticks / 2));
-            return ExpiresAt - DateTimeOffset.UtcNow > refreshBuffer;
+            return ExpiresAt - now > refreshBuffer;
         }
     }
 }

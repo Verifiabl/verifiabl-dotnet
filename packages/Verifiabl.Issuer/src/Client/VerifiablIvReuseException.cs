@@ -28,8 +28,8 @@ public sealed class VerifiablIvReuseException : VerifiablApiException
         "any barcode that you rendered from the previous ciphertext. Resending the " +
         "record unchanged gives the same result.";
 
-    internal VerifiablIvReuseException(int status, VerifiablErrorBody? body, string? requestId)
-        : base(status, body, requestId, RemedyMessage)
+    internal VerifiablIvReuseException(int status, VerifiablErrorBody? body, string? requestId, TimeSpan? retryAfter)
+        : base(status, body, requestId, retryAfter, RemedyMessage)
     {
     }
 }

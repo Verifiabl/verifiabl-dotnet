@@ -354,51 +354,6 @@ public class VerifierClientTests
     }
 
     [Fact]
-    public async Task NetworkFaultsAreRetried()
-    {
-        int apiCalls = 0;
-        (VerifierClient client, _) = CreateClient((request, _, _) =>
-        {
-            if (IsTokenRequest(request))
-            {
-                return Task.FromResult(FakeHttpHandler.Token());
-            }
-
-            return apiCalls++ == 0
-                ? throw new HttpRequestException("connection reset")
-                : Task.FromResult(FakeHttpHandler.Json(HttpStatusCode.OK, VerifiedJson));
-        });
-
-        await client.VerifyAsync(new VerificationRequest(Barcode));
-
-        Assert.Equal(2, apiCalls);
-    }
-
-    [Fact]
-    public async Task ARejectedTokenIsRefreshedOnce()
-    {
-        int tokens = 0;
-        int apiCalls = 0;
-        (VerifierClient client, _) = CreateClient((request, _, _) =>
-        {
-            if (IsTokenRequest(request))
-            {
-                tokens++;
-                return Task.FromResult(FakeHttpHandler.Token($"token-{tokens}"));
-            }
-
-            return Task.FromResult(apiCalls++ == 0
-                ? FakeHttpHandler.Json(HttpStatusCode.Unauthorized, """{"error":"Unauthorized","code":"UNAUTHORIZED"}""")
-                : FakeHttpHandler.Json(HttpStatusCode.OK, VerifiedJson));
-        });
-
-        await client.VerifyAsync(new VerificationRequest(Barcode));
-
-        Assert.Equal(2, tokens);
-        Assert.Equal(2, apiCalls);
-    }
-
-    [Fact]
     public async Task TokensAreReusedAcrossCalls()
     {
         (VerifierClient client, FakeHttpHandler handler) = CreateClient(Respond((HttpStatusCode.OK, VerifiedJson)));

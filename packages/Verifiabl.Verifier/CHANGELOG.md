@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- On .NET Framework, `Verifiabl.Verifier` depends on `System.Text.Json`
+  10.0.16, which fixes [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
+
 ## [0.1.0-rc.5] - 2026-12-09
 
 The same packages as 0.1.0-rc.4, which was not published to NuGet because its

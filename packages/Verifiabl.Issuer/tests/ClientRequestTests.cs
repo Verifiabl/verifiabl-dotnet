@@ -56,7 +56,7 @@ public class ClientRequestTests
         using JsonDocument vectors = JsonDocument.Parse(File.ReadAllText(path));
         Assert.Equal("verifiabl-v2-wire-vectors-v1", vectors.RootElement.GetProperty("format").GetString());
         JsonElement cases = vectors.RootElement.GetProperty("cases");
-        Assert.Equal(4, cases.GetArrayLength());
+        Assert.Equal(5, cases.GetArrayLength());
         var seen = new HashSet<string>();
         foreach (JsonElement item in cases.EnumerateArray())
         {
@@ -130,6 +130,26 @@ public class ClientRequestTests
                         Annual = new NewZealandPayslipV2LeaveBalancesAnnual { Amount = 76.50m, Unit = NewZealandLeaveBalanceUnits.Hours },
                     },
                 }),
+                "nz-non-taxable-allowances" => PayslipNonPii.FromNewZealandV2(new NewZealandPayslipV2
+                {
+                    PeriodEnd = PayslipDate("2026-08-31"),
+                    PaymentDate = PayslipDate("2026-09-04"),
+                    Currency = PayslipCurrencies.Nzd,
+                    Gross = 2850.00m,
+                    Paye = 560.00m,
+                    Net = 2365.30m,
+                    Earnings = [NewZealandPayslipV2EarningsItem.Ordinary(2850.00m)],
+                    NonTaxableAllowances =
+                    [
+                        new NewZealandPayslipV2NonTaxableAllowancesItem
+                        {
+                            AllowanceType = NewZealandAllowanceTypes.Meal,
+                            Amount = 30.30m,
+                            YtdAmount = 90.90m,
+                        },
+                    ],
+                    Reimbursements = 45.00m,
+                }),
                 _ => throw new InvalidOperationException($"Unknown v2 wire vector {id}"),
             };
             Assert.Equal(id.StartsWith("au-", StringComparison.Ordinal) ? PayslipSchemas.AustralianV2 : PayslipSchemas.NewZealandV2, request.Schema);
@@ -139,7 +159,7 @@ public class ClientRequestTests
             JsonNode actual = JsonNode.Parse(body.RootElement.GetProperty("payslip_non_pii").GetRawText())!;
             Assert.True(JsonNode.DeepEquals(expected, actual), $"Wire mismatch for {id}: {actual}");
         }
-        Assert.Equal(new[] { "au-codes-and-earnings", "au-leave-balances", "au-lump-sum-and-etp", "nz-leave-and-dates" }, seen.OrderBy(id => id, StringComparer.Ordinal));
+        Assert.Equal(new[] { "au-codes-and-earnings", "au-leave-balances", "au-lump-sum-and-etp", "nz-leave-and-dates", "nz-non-taxable-allowances" }, seen.OrderBy(id => id, StringComparer.Ordinal));
     }
 
     private static VerifiablClient Client(

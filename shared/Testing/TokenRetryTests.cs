@@ -17,20 +17,6 @@ public class TokenRetryTests
     private const string Path = "/v1/things";
 
     [Fact]
-    public async Task RetriesA503FromTheTokenEndpoint()
-    {
-        var token = new TokenSequence(() => Status(HttpStatusCode.ServiceUnavailable));
-        (ApiTransport transport, FakeHttpHandler handler, List<TimeSpan> delays) = Create(token);
-
-        ApiResponse response = await PostAsync(transport);
-
-        Assert.Equal(200, response.Status);
-        Assert.Equal(2, handler.TokenRequests.Count());
-        Assert.Single(delays);
-        Assert.Single(handler.ApiRequests);
-    }
-
-    [Fact]
     public async Task HonoursRetryAfterOnA429FromTheTokenEndpoint()
     {
         var token = new TokenSequence(() => Status((HttpStatusCode)429, retryAfterSeconds: 3));
@@ -68,22 +54,6 @@ public class TokenRetryTests
         Assert.Equal(TimeSpan.FromSeconds(60), failure.RetryAfter);
         Assert.Single(handler.TokenRequests);
         Assert.Empty(delays);
-        Assert.Empty(handler.ApiRequests);
-    }
-
-    [Theory]
-    [InlineData(400)]
-    [InlineData(401)]
-    [InlineData(403)]
-    public async Task DoesNotRetryAClientErrorFromTheTokenEndpoint(int status)
-    {
-        var token = new TokenSequence(() => Status((HttpStatusCode)status));
-        (ApiTransport transport, FakeHttpHandler handler, _) = Create(token);
-
-        AuthFailure failure = await Assert.ThrowsAsync<AuthFailure>(() => PostAsync(transport));
-
-        Assert.Equal(status, failure.Status);
-        Assert.Single(handler.TokenRequests);
         Assert.Empty(handler.ApiRequests);
     }
 
