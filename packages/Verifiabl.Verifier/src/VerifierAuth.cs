@@ -16,8 +16,8 @@ public abstract class VerifierAuth
     /// <param name="clientId">OAuth client ID.</param>
     /// <param name="clientSecret">OAuth client secret. Keep it out of logs and source control.</param>
     /// <param name="tokenUrl">
-    /// Token endpoint override for local development. Must be a Verifiabl auth host
-    /// over https, or localhost. Leave unset to use the environment's endpoint.
+    /// Token endpoint override. Must be a Verifiabl auth host over https,
+    /// or localhost. Leave unset to use the environment's endpoint.
     /// </param>
     public static VerifierAuth ClientCredentials(string clientId, string clientSecret, Uri? tokenUrl = null)
     {

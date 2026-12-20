@@ -4,7 +4,7 @@
     <!-- Same targets as Verifiabl.Issuer: .NET Framework 4.7.2+ and the current LTS runtimes. -->
     <TargetFrameworks>net472;net8.0;net10.0</TargetFrameworks>
     <PackageId>Verifiabl.Verifier</PackageId>
-    <Version>0.1.0-rc.5</Version>
+    <Version>0.1.0-rc.6</Version>
     <Description>Official Verifiabl .NET SDK for verifiers: verify an already-extracted Verifiabl payload through the Verifiabl verification API.</Description>
     <Authors>Verifiabl</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -37,7 +37,7 @@
     <Reference Include="System.Net.Http" />
     <!-- Keep the cross-platform lockfile identical when Windows uses installed reference assemblies. -->
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
   </ItemGroup>
 
 </Project>

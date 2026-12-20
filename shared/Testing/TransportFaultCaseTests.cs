@@ -8,10 +8,6 @@ using Xunit;
 
 namespace Verifiabl.Testing;
 
-/// <summary>
-/// Runs every case in the shared transport fault fixture against this
-/// package's copy of the transport.
-/// </summary>
 public class TransportFaultCaseTests
 {
     private const string ApiUrl = "https://api.example.test";

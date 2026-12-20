@@ -8,6 +8,9 @@ internal static class TransportUrls
         "auth.verifiabl.io",
         "auth.sandbox.verifiabl.io",
         "auth.staging.verifiabl.io",
+        "token.verifiabl.io",
+        "token.sandbox.verifiabl.io",
+        "token.staging.verifiabl.io",
     ];
 
     /// <summary>
