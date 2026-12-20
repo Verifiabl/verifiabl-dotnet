@@ -76,10 +76,10 @@ internal sealed class ApiTransport
     /// </summary>
     internal Func<TimeSpan, CancellationToken, Task> DelayAsync { get; set; } = Task.Delay;
 
-    /// <summary>The bound on a shared token request. A seam so tests need not wait 10 seconds.</summary>
+    /// <summary>A seam so tests need not wait 10 seconds.</summary>
     internal TimeSpan TokenRequestTimeout { get; set; } = DefaultTokenRequestTimeout;
 
-    /// <summary>The wall clock for token expiry and Retry-After dates. A seam so tests can age a token.</summary>
+    /// <summary>A seam so tests can age a token.</summary>
     internal Func<DateTimeOffset> UtcNow { get; set; } = () => DateTimeOffset.UtcNow;
 
     /// <summary>Runs on the token request's thread once it has cached its token. A seam for tests.</summary>

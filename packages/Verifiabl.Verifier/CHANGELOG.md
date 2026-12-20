@@ -6,10 +6,23 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0-rc.6] - 2026-12-21
+
+### Changed
+
+- `Verifiabl.Verifier.Extraction` embeds
+  [verifiabl-extraction v0.1.1](https://github.com/Verifiabl/verifiabl-extraction/releases/tag/v0.1.1).
+  It is rebuilt on updated dependencies; extraction behaves the same.
+- The `tokenUrl` of `ClientCredentials` also accepts `token.verifiabl.io`,
+  `token.sandbox.verifiabl.io` and `token.staging.verifiabl.io`. The default
+  token URL is unchanged.
+
 ### Security
 
 - On .NET Framework, `Verifiabl.Verifier` depends on `System.Text.Json`
-  10.0.16, which fixes [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
+  11.0.1, which fixes [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
+- `Verifiabl.Verifier.Extraction` ships Wasmtime 48.0.12, with the fixes in
+  [48.0.12](https://github.com/bytecodealliance/wasmtime/releases/tag/v48.0.12).
 
 ## [0.1.0-rc.5] - 2026-12-09
 
